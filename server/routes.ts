@@ -8,6 +8,12 @@ import bcrypt from "bcrypt";
 import multer from "multer";
 import { ObjectStorageService } from "./objectStorage";
 import {
+  getClientIp,
+  isLocalOrPrivateIp,
+  lookupGeo,
+  visitorIpHash,
+} from "./visitorTracking";
+import {
   users,
   personalInfo,
   carouselImages,
@@ -18,6 +24,8 @@ import {
   events,
   pastTalks,
   experiencePositions,
+  newsItems,
+  visitorLocations,
   insertUserSchema,
   insertPersonalInfoSchema,
   insertCarouselImageSchema,
@@ -28,6 +36,7 @@ import {
   insertContactMessageSchema,
   insertEventSchema,
   insertExperiencePositionSchema,
+  insertNewsItemSchema,
 } from "@shared/schema";
 import { object } from "zod";
 
@@ -144,6 +153,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const url = await objectStorage.uploadFile(req.file, "pdfs");
+      res.json({ url });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/upload/ppt", requireAuth, upload.single("file"), async (req, res, next) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const name = req.file.originalname.toLowerCase();
+      const allowed =
+        name.endsWith(".ppt") ||
+        name.endsWith(".pptx") ||
+        name.endsWith(".pdf") ||
+        req.file.mimetype.includes("presentation") ||
+        req.file.mimetype === "application/pdf";
+      if (!allowed) {
+        return res.status(400).json({ message: "Only PPT, PPTX, or PDF files are allowed" });
+      }
+
+      const url = await objectStorage.uploadFile(req.file, "ppts");
       res.json({ url });
     } catch (error) {
       next(error);
@@ -350,6 +383,95 @@ app.delete("/api/talks/:id", requireAuth, async (req, res, next) => {
     next(error);
   }
 });
+
+  // News Routes
+  app.get("/api/news", async (req, res, next) => {
+    try {
+      const items = await db
+        .select()
+        .from(newsItems)
+        .orderBy(desc(newsItems.date), newsItems.order);
+      res.json(items);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/news/:id", async (req, res, next) => {
+    try {
+      const [item] = await db
+        .select()
+        .from(newsItems)
+        .where(eq(newsItems.id, req.params.id))
+        .limit(1);
+
+      if (!item) {
+        return res.status(404).json({ message: "News item not found" });
+      }
+
+      res.json(item);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/news", requireAuth, async (req, res, next) => {
+    try {
+      const result = insertNewsItemSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: "Invalid input", errors: result.error.flatten() });
+      }
+
+      const [created] = await db
+        .insert(newsItems)
+        .values(result.data)
+        .returning();
+
+      res.status(201).json(created);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.put("/api/news/:id", requireAuth, async (req, res, next) => {
+    try {
+      const result = insertNewsItemSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: "Invalid input", errors: result.error.flatten() });
+      }
+
+      const [updated] = await db
+        .update(newsItems)
+        .set({ ...result.data, updatedAt: new Date() })
+        .where(eq(newsItems.id, req.params.id))
+        .returning();
+
+      if (!updated) {
+        return res.status(404).json({ message: "News item not found" });
+      }
+
+      res.json(updated);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/news/:id", requireAuth, async (req, res, next) => {
+    try {
+      const [deleted] = await db
+        .delete(newsItems)
+        .where(eq(newsItems.id, req.params.id))
+        .returning();
+
+      if (!deleted) {
+        return res.status(404).json({ message: "News item not found" });
+      }
+
+      res.json({ message: "News item deleted successfully" });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   // Research Routes
   app.get("/api/research", async (req, res, next) => {
@@ -741,6 +863,98 @@ app.post("/api/research/:id/download", async (req, res, next) => {
     try {
       await db.delete(experiencePositions).where(eq(experiencePositions.id, req.params.id));
       res.json({ message: "Deleted" });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Visitor map analytics (admin-only read; public site only posts track beacons)
+  app.get("/api/visitor-map", requireAuth, async (_req, res, next) => {
+    try {
+      const locations = await db
+        .select({
+          id: visitorLocations.id,
+          latitude: visitorLocations.latitude,
+          longitude: visitorLocations.longitude,
+          city: visitorLocations.city,
+          region: visitorLocations.region,
+          country: visitorLocations.country,
+          hitCount: visitorLocations.hitCount,
+          lastSeenAt: visitorLocations.lastSeenAt,
+        })
+        .from(visitorLocations)
+        .orderBy(desc(visitorLocations.hitCount));
+
+      const [totals] = await db
+        .select({
+          totalHits: sql<number>`coalesce(sum(${visitorLocations.hitCount}), 0)`.mapWith(Number),
+          uniqueVisitors: sql<number>`count(*)`.mapWith(Number),
+        })
+        .from(visitorLocations);
+
+      res.json({
+        locations,
+        totalHits: totals?.totalHits ?? 0,
+        uniqueVisitors: totals?.uniqueVisitors ?? 0,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/visitor-map/track", async (req, res, next) => {
+    try {
+      const ip = getClientIp(req);
+      if (!ip || isLocalOrPrivateIp(ip)) {
+        return res.json({ tracked: false, reason: "local" });
+      }
+
+      const path =
+        typeof req.body?.path === "string" ? req.body.path.slice(0, 500) : null;
+      const ipHash = visitorIpHash(ip);
+
+      const [existing] = await db
+        .select()
+        .from(visitorLocations)
+        .where(eq(visitorLocations.ipHash, ipHash))
+        .limit(1);
+
+      if (existing) {
+        // Throttle increments: at most once per 30 minutes per visitor
+        const last = existing.lastSeenAt ? new Date(existing.lastSeenAt).getTime() : 0;
+        if (Date.now() - last < 30 * 60 * 1000) {
+          return res.json({ tracked: true, throttled: true });
+        }
+
+        await db
+          .update(visitorLocations)
+          .set({
+            hitCount: existing.hitCount + 1,
+            lastSeenAt: new Date(),
+            lastPath: path ?? existing.lastPath,
+          })
+          .where(eq(visitorLocations.id, existing.id));
+
+        return res.json({ tracked: true });
+      }
+
+      const geo = await lookupGeo(ip);
+      if (!geo) {
+        return res.json({ tracked: false, reason: "geo_unavailable" });
+      }
+
+      await db.insert(visitorLocations).values({
+        ipHash,
+        latitude: geo.latitude,
+        longitude: geo.longitude,
+        city: geo.city,
+        region: geo.region,
+        country: geo.country,
+        hitCount: 1,
+        lastPath: path,
+      });
+
+      res.json({ tracked: true });
     } catch (error) {
       next(error);
     }

@@ -214,19 +214,6 @@ export function Footer() {
           <p>
             &copy; All rights reserved Zhiyu Quan {new Date().getFullYear()}.
           </p>
-          <a
-            href="https://clustrmaps.com/site/1bu06"
-            title="Visit tracker"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-4"
-          >
-            <img
-              src="//www.clustrmaps.com/map_v2.png?d=SYRzygw20kVwYYbfOw3aYjYpxNLsCHAj9n_mKxNhKKQ&cl=ffffff"
-              alt="Visitor map"
-              loading="lazy"
-            />
-          </a>
         </div>
       </div>
     </footer>

@@ -19,8 +19,11 @@ import EditorResearchPage from "@/pages/editor-research-page";
 import EditorTeachingPage from "@/pages/editor-teaching-page";
 import EditorStudentsPage from "@/pages/editor-students-page";
 import EditorExperiencePage from "@/pages/editor-experience-page";
-import EditorPastTalkPage from "@/pages/editor-past-talk-page";
-import PastTalksPage from "@/pages/past-talk-page";
+import NewsPage from "@/pages/news-page";
+import EditorNewsPage from "@/pages/editor-news-page";
+import EditorAnalyticsPage from "@/pages/editor-analytics-page";
+import { VisitorTracker } from "@/components/visitor-tracker";
+import { Redirect } from "wouter";
 
 function Router() {
   return (
@@ -31,7 +34,8 @@ function Router() {
       <Route path="/research/:id" component={ResearchDetailPage} />
       <Route path="/teaching" component={TeachingPage} />
       <Route path="/students" component={StudentsPage} />
-      <Route path="/talks" component={PastTalksPage} />
+      <Route path="/talks">{() => <Redirect to="/news" />}</Route>
+      <Route path="/news" component={NewsPage} />
       {/* Auth */}
       <Route path="/auth" component={AuthPage} />
       <Route path="/login" component={AuthPage} />
@@ -44,7 +48,9 @@ function Router() {
       <ProtectedRoute path="/editor/research" component={EditorResearchPage} />
       <ProtectedRoute path="/editor/teaching" component={EditorTeachingPage} />
       <ProtectedRoute path="/editor/students" component={EditorStudentsPage} />
-      <ProtectedRoute path="/editor/talks" component={EditorPastTalkPage} />
+      <Route path="/editor/talks">{() => <Redirect to="/editor/news" />}</Route>
+      <ProtectedRoute path="/editor/news" component={EditorNewsPage} />
+      <ProtectedRoute path="/editor/analytics" component={EditorAnalyticsPage} />
       
       {/* 404 */}
       <Route component={NotFound} />
@@ -58,6 +64,7 @@ function App() {
       <TooltipProvider>
         <AuthProvider>
           <Toaster />
+          <VisitorTracker />
           <Router />
         </AuthProvider>
       </TooltipProvider>

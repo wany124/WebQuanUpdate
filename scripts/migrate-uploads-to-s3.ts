@@ -12,6 +12,7 @@ import {
   research,
   students,
   events,
+  newsItems,
 } from "../shared/schema";
 
 /**
@@ -117,6 +118,7 @@ const URL_COLUMN_TARGETS = [
   { table: research, idCol: research.id, columns: ["pdfUrl", "thumbnailUrl"] as const, label: "research" },
   { table: students, idCol: students.id, columns: ["photoUrl"] as const, label: "students" },
   { table: events, idCol: events.id, columns: ["imageUrl"] as const, label: "events" },
+  { table: newsItems, idCol: newsItems.id, columns: ["imageUrl", "pptUrl"] as const, label: "news_items" },
 ];
 
 async function rewriteDatabaseUrls(urlMap: Map<string, string>) {

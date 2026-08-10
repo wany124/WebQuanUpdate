@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, jsonb, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, jsonb, boolean, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -206,3 +206,49 @@ export const insertPastTalkSchema = z.object({
 export const insertExperiencePositionSchema = createInsertSchema(experiencePositions).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertExperiencePosition = z.infer<typeof insertExperiencePositionSchema>;
 export type ExperiencePosition = typeof experiencePositions.$inferSelect;
+
+// News items (including talks, coverage, announcements, etc.)
+export const newsItems = pgTable("news_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  date: timestamp("date").notNull(),
+  source: text("source"),
+  description: text("description"),
+  externalLink: text("external_link"),
+  imageUrl: text("image_url"),
+  pptUrl: text("ppt_url"),
+  order: integer("order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertNewsItemSchema = z.object({
+  title: z.string().min(1),
+  date: z.coerce.date(),
+  source: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+  externalLink: z.string().optional().nullable(),
+  imageUrl: z.string().optional().nullable(),
+  pptUrl: z.string().optional().nullable(),
+  order: z.number().optional().default(0),
+});
+
+export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
+export type NewsItem = typeof newsItems.$inferSelect;
+
+// Aggregated visitor locations for the footer map (ClustrMaps-style)
+export const visitorLocations = pgTable("visitor_locations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ipHash: text("ip_hash").notNull().unique(),
+  latitude: real("latitude").notNull(),
+  longitude: real("longitude").notNull(),
+  city: text("city"),
+  region: text("region"),
+  country: text("country"),
+  hitCount: integer("hit_count").notNull().default(1),
+  lastPath: text("last_path"),
+  firstSeenAt: timestamp("first_seen_at").defaultNow(),
+  lastSeenAt: timestamp("last_seen_at").defaultNow(),
+});
+
+export type VisitorLocation = typeof visitorLocations.$inferSelect;

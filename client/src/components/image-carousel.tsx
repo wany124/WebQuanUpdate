@@ -76,12 +76,11 @@ export function ImageCarousel({ images }: ImageCarouselProps) {
             </a>
           )}
 
-          {/* Link to Past Talks */}
           <a
-            href="/talks"
+            href="/news"
             className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors"
           >
-            <span className="text-sm hover:underline">Past Talks & Lectures</span>
+            <span className="text-sm hover:underline">News</span>
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>
