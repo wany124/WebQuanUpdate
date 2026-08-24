@@ -18,7 +18,13 @@ function formatSentAt(value?: string | Date | null) {
 }
 
 export default function EditorMessagesPage() {
-  const { data: messages = [], isLoading, isFetching } = useQuery<ContactMessage[]>({
+  const {
+    data: messages = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+  } = useQuery<ContactMessage[]>({
     queryKey: ["/api/contact"],
   });
 
@@ -54,6 +60,15 @@ export default function EditorMessagesPage() {
           <CardContent>
             {isLoading ? (
               <p className="text-sm text-muted-foreground py-8 text-center">Loading messages…</p>
+            ) : isError ? (
+              <div className="text-center py-12 text-muted-foreground space-y-2">
+                <Mail className="h-10 w-10 mx-auto mb-3 opacity-50" />
+                <p className="text-foreground font-medium">Couldn’t load messages</p>
+                <p className="text-sm">
+                  {error instanceof Error ? error.message : "Request failed"}
+                </p>
+                <p className="text-sm">Try signing out and signing back in.</p>
+              </div>
             ) : messages.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
                 <Mail className="h-10 w-10 mx-auto mb-3 opacity-50" />

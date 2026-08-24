@@ -5,6 +5,8 @@ import { setupVite, serveStatic, log } from "./vite";
 import path from "path";
 
 const app = express();
+// Required behind Railway/other reverse proxies so secure session cookies work over HTTPS
+app.set("trust proxy", 1);
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 app.use(express.json());

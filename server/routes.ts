@@ -65,7 +65,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
         httpOnly: true,
         secure: app.get("env") === "production",
+        sameSite: "lax",
       },
+      proxy: true,
     })
   );
 
