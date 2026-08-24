@@ -100,6 +100,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       req.session.userId = user.id;
+      await new Promise<void>((resolve, reject) => {
+        req.session.save((err) => (err ? reject(err) : resolve()));
+      });
       res.json({ id: user.id, username: user.username });
     } catch (error) {
       next(error);
