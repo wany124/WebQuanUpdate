@@ -22,6 +22,7 @@ import EditorExperiencePage from "@/pages/editor-experience-page";
 import NewsPage from "@/pages/news-page";
 import EditorNewsPage from "@/pages/editor-news-page";
 import EditorAnalyticsPage from "@/pages/editor-analytics-page";
+import EditorMessagesPage from "@/pages/editor-messages-page";
 import { VisitorTracker } from "@/components/visitor-tracker";
 import { Redirect } from "wouter";
 
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/editor/talks">{() => <Redirect to="/editor/news" />}</Route>
       <ProtectedRoute path="/editor/news" component={EditorNewsPage} />
       <ProtectedRoute path="/editor/analytics" component={EditorAnalyticsPage} />
+      <ProtectedRoute path="/editor/messages" component={EditorMessagesPage} />
       
       {/* 404 */}
       <Route component={NotFound} />

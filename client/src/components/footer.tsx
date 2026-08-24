@@ -170,7 +170,7 @@ export function Footer() {
                       <FormLabel>Subject</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Subject (optional)"
+                          placeholder="Subject"
                           {...field}
                           data-testid="input-contact-subject"
                         />

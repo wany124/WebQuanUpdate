@@ -34,7 +34,6 @@ export default function EditorPersonalPage() {
       photoUrl: "",
       interests: [],
       education: [],
-      experience: [],
     },
   });
 
@@ -68,7 +67,8 @@ export default function EditorPersonalPage() {
   });
 
   const onSubmit = (data: InsertPersonalInfo & { id?: string }) => {
-    saveMutation.mutate(data);
+    // Experience is managed in /editor/experience — don't keep the old one-per-line list
+    saveMutation.mutate({ ...data, experience: [] });
   };
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -253,25 +253,6 @@ export default function EditorPersonalPage() {
                       onChange={(e) => field.onChange(e.target.value.split("\n").filter(Boolean))}
                       className="min-h-[100px]"
                       data-testid="input-education"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="experience"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Experience (one per line)</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      value={(field.value || []).join("\n")}
-                      onChange={(e) => field.onChange(e.target.value.split("\n").filter(Boolean))}
-                      className="min-h-[100px]"
-                      data-testid="input-experience"
                     />
                   </FormControl>
                   <FormMessage />

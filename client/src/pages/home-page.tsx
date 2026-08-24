@@ -56,7 +56,7 @@ export default function HomePage() {
         )}
       </header>
 
-      {/* Biography — single dark section: bio + interests/education/experience */}
+      {/* Biography — single dark section: bio + interests/education */}
       {personalInfo && (
         <section className="bg-[#4c5461] pt-16 pb-16 md:pb-20">
           <div className="max-w-[68em] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -85,11 +85,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Interests / Education / Experience — same dark section */}
+            {/* Interests / Education — same dark section */}
             {((personalInfo.interests && personalInfo.interests.length > 0) ||
-              (personalInfo.education && personalInfo.education.length > 0) ||
-              (personalInfo.experience && personalInfo.experience.length > 0)) && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-12 pt-8 border-t border-white/10">
+              (personalInfo.education && personalInfo.education.length > 0)) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-8 border-t border-white/10">
                 {personalInfo.interests && personalInfo.interests.length > 0 && (
                   <div>
                     <h3 className="text-sm font-bold uppercase tracking-[0.25em] text-white mb-4">
@@ -111,19 +110,6 @@ export default function HomePage() {
                     <ul className="text-sm text-white/85 space-y-2">
                       {personalInfo.education.map((edu, idx) => (
                         <li key={idx} data-testid={`text-education-${idx}`}>• {edu}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {personalInfo.experience && personalInfo.experience.length > 0 && (
-                  <div>
-                    <h3 className="text-sm font-bold uppercase tracking-[0.25em] text-white mb-4">
-                      Experience
-                    </h3>
-                    <ul className="text-sm text-white/85 space-y-2">
-                      {personalInfo.experience.map((exp, idx) => (
-                        <li key={idx} data-testid={`text-experience-${idx}`}>• {exp}</li>
                       ))}
                     </ul>
                   </div>

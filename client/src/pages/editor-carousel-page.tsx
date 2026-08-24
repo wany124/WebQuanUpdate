@@ -18,6 +18,7 @@ import { Label } from "../components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
 import { useToast } from "../hooks/use-toast";
+import { EditorLayout } from "./editor-page";
 import type { CarouselImage } from "@shared/schema";
 
 interface CarouselImageWithPDF extends CarouselImage {
@@ -377,15 +378,18 @@ export default function EditorCarouselPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground">Loading...</div>
+      <EditorLayout>
+        <div className="container mx-auto p-6">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-muted-foreground">Loading...</div>
+          </div>
         </div>
-      </div>
+      </EditorLayout>
     );
   }
 
   return (
+    <EditorLayout>
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Carousel Editor</h1>
@@ -599,5 +603,6 @@ export default function EditorCarouselPage() {
         </CardContent>
       </Card>
     </div>
+    </EditorLayout>
   );
 }

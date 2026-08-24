@@ -788,7 +788,10 @@ app.post("/api/research/:id/download", async (req, res, next) => {
     try {
       const result = insertContactMessageSchema.safeParse(req.body);
       if (!result.success) {
-        return res.status(400).json({ message: "Invalid input" });
+        return res.status(400).json({
+          message: "Invalid input",
+          errors: result.error.flatten().fieldErrors,
+        });
       }
 
       const [message] = await db.insert(contactMessages).values(result.data).returning();

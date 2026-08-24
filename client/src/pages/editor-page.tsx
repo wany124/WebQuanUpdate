@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { Home, FileText, BookOpen, Users, Image as ImageIcon, LogOut, Calendar, Briefcase, Newspaper, BarChart3 } from "lucide-react";
+import { FileText, BookOpen, Users, Image as ImageIcon, LogOut, Calendar, Briefcase, Newspaper, BarChart3, Mail } from "lucide-react";
 
 interface EditorLayoutProps {
   children: React.ReactNode;
@@ -12,8 +12,8 @@ function EditorLayout({ children }: EditorLayoutProps) {
   const [location] = useLocation();
 
   const navItems = [
-    { path: "/editor", label: "Dashboard", icon: Home },
     { path: "/editor/analytics", label: "Analytics", icon: BarChart3 },
+    { path: "/editor/messages", label: "Messages", icon: Mail },
     { path: "/editor/personal", label: "Personal Info", icon: Users },
     { path: "/editor/carousel", label: "Carousel", icon: ImageIcon },
     { path: "/editor/experience", label: "Experience", icon: Briefcase },
@@ -27,14 +27,23 @@ function EditorLayout({ children }: EditorLayoutProps) {
     logoutMutation.mutate();
   };
 
+  const isDashboard = location === "/editor";
+
   return (
     <div className="min-h-screen bg-background flex">
       {/* Sidebar */}
       <div className="w-64 bg-card border-r border-card-border flex flex-col">
-        <div className="p-6 border-b border-card-border">
-          <h1 className="text-xl font-bold text-foreground">Content Editor</h1>
-          <p className="text-sm text-muted-foreground mt-1">Portfolio Management</p>
-        </div>
+        <Link href="/editor">
+          <div
+            className={`p-6 border-b border-card-border cursor-pointer transition-colors hover:bg-muted/50 ${
+              isDashboard ? "bg-muted/40" : ""
+            }`}
+            data-testid="link-editor-dashboard"
+          >
+            <h1 className="text-xl font-bold text-foreground">Content Editor</h1>
+            <p className="text-sm text-muted-foreground mt-1">Portfolio Management</p>
+          </div>
+        </Link>
         <nav className="flex-1 p-4 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -83,6 +92,14 @@ export default function EditorPage() {
               <BarChart3 className="h-8 w-8 text-primary mb-3" />
               <h2 className="text-xl font-semibold mb-2">Analytics</h2>
               <p className="text-sm text-muted-foreground">Private visitor map and traffic stats</p>
+            </div>
+          </Link>
+
+          <Link href="/editor/messages">
+            <div className="p-6 bg-card border border-card-border rounded-lg hover:shadow-lg transition-shadow cursor-pointer" data-testid="card-messages">
+              <Mail className="h-8 w-8 text-primary mb-3" />
+              <h2 className="text-xl font-semibold mb-2">Messages</h2>
+              <p className="text-sm text-muted-foreground">View contact form submissions and sent times</p>
             </div>
           </Link>
 

@@ -10,9 +10,9 @@ export function Navbar() {
   const navLinks = [
     { path: "/", label: "HOME" },
     { path: "/research", label: "RESEARCH" },
-    { path: "/news", label: "NEWS" },
     { path: "/teaching", label: "TEACHING" },
     { path: "/students", label: "STUDENTS" },
+    { path: "/news", label: "NEWS" },
   ];
 
   const isActive = (path: string) => {
