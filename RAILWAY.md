@@ -128,18 +128,22 @@ Railway and skip creating an R2 account:
 
 ## 6. Point your domain at Railway
 
+**See `DOMAIN.md` for the click-by-click cutover** from the current
+Vultr VPS (`www.zhiyuquan.net` → `45.76.30.41`) to this Railway
+service. Short version:
+
 1. Web service → **Settings → Networking → Custom Domain** → enter
-   `zhiyuquan.net` (and/or `www.zhiyuquan.net`).
-2. Railway shows you the exact DNS record to add (a CNAME target like
-   `xxxx.up.railway.app` for subdomains; apex/root domain support
-   depends on your DNS provider — Railway's dashboard will tell you
-   which record type to use for your specific case).
-3. Add that record at your domain registrar/DNS provider. Railway
-   auto-provisions a TLS certificate once DNS resolves, which can take
-   anywhere from a few minutes to a few hours.
-4. **Don't touch your live `zhiyuquan.net` DNS until you've fully
-   verified the app on its `*.up.railway.app` URL first** — see Phase
-   3 in `DEPLOYMENT.md` for the full cutover and rollback plan.
+   `www.zhiyuquan.net`. Copy **both** the CNAME and the `_railway-verify`
+   TXT record Railway shows you.
+2. At Squarespace Domains / Google Cloud DNS (nameservers are
+   `ns-cloud-b*.googledomains.com`), **delete** the `www` A record
+   (`45.76.30.41`) and add Railway's CNAME + TXT. Keep the Vultr VPS
+   running until the new URL is verified.
+3. Wait for Railway to issue TLS, then smoke-test
+   `https://www.zhiyuquan.net/`.
+4. Only after that works, set `CANONICAL_HOST=www.zhiyuquan.net` on
+   the service so the `*.up.railway.app` URL redirects to the real
+   domain.
 
 ## 7. Verify
 

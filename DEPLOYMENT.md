@@ -245,32 +245,19 @@ Backblaze B2, MinIO, etc.) as a drop-in alternative to local disk:
 
 ## Phase 3 — Cut over the domain from zhiyuquan.net
 
-Once staging has been verified with the real (migrated) data:
+The production app is on Railway
+(`https://webquanupdate-production.up.railway.app/`); the live domain
+still points at Vultr. **Follow `DOMAIN.md`** for the exact records and
+dashboards. High-level:
 
-1. **Promote staging to production** on your chosen host (or spin up a
-   separate production service from the same steps in Phase 2, using
-   the same database — don't run two live databases with diverging
-   data).
-2. **Point your own domain at the new host** before touching DNS for
-   `zhiyuquan.net`:
-   - Add a custom domain (e.g. `www.zhiyuquan.net` and/or
-     `zhiyuquan.net`) in the new host's dashboard; it will give you a
-     CNAME/A record target and usually provision TLS automatically
-     once DNS resolves.
-   - Lower the DNS TTL on the existing `zhiyuquan.net` records (e.g. to
-     300s) at least 24–48 hours ahead of the cutover so the eventual
-     change propagates quickly.
-3. **Cut over DNS**: update the `A`/`CNAME` records for `zhiyuquan.net`
-   (and `www`) at your registrar/DNS provider to point at the new
-   host. Keep the old host running in parallel for a rollback window.
-4. **Verify** the live domain: confirm HTTPS/TLS is valid, all pages
-   load, login works, and check server logs for errors under real
-   traffic.
-5. **Rollback plan**: if something is wrong, revert the DNS change
-   back to the old host — this is why you keep the old site running
-   during the cutover window rather than deleting it immediately.
-6. **Monitor** for a few days (DNS caches can linger on some
-   resolvers/ISPs even with a low TTL).
+1. Add `www.zhiyuquan.net` as a custom domain in Railway and copy the
+   CNAME + TXT it gives you.
+2. At your DNS host, replace the `www` A record (`45.76.30.41`) with
+   Railway's CNAME (and add the verify TXT). Keep Vultr running.
+3. Wait for TLS, then verify `https://www.zhiyuquan.net/` is the new
+   site. Rollback is: restore the A record to `45.76.30.41`.
+4. After it is stable, set `CANONICAL_HOST=www.zhiyuquan.net` on Railway
+   and monitor for a few days.
 
 ---
 
