@@ -2,11 +2,13 @@ import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { canonicalHostRedirect } from "./canonicalHost";
 import path from "path";
 
 const app = express();
 // Required behind Railway/other reverse proxies so secure session cookies work over HTTPS
 app.set("trust proxy", 1);
+app.use(canonicalHostRedirect);
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 app.use(express.json());
